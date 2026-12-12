@@ -343,7 +343,7 @@ $("pgn-load").addEventListener("click", async () => {
 	}
 });
 
-// -- Chess.com analysis -----------------------------------------------------
+// -- Chess.com and Lichess analysis -----------------------------------------------
 
 // Chess.com's analysis board takes a PGN in its URL. A long PGN (many
 // comments and variations) would make the URL too long for some browsers and
@@ -366,12 +366,21 @@ function mainlinePgn() {
 	return tags.filter(([, v]) => v).map(([k, v]) => `[${k} "${v}"]`).join("\n") + `\n\n${moves.join(" ")} ${headers.Result || "*"}`;
 }
 
+// Lichess takes the PGN in the URL's path, and reads only the first 5000
+// characters of it.
+const LICHESS_MAX_PGN = 5000;
+
+function lichessUrl(pgnText) {
+	const black = /groenhuis/i.test(headers.Black || "") && !/groenhuis/i.test(headers.White || "");
+	return `https://lichess.org/analysis/pgn/${encodeURIComponent(pgnText.trim())}${black ? "?color=black" : ""}`;
+}
+
 // The game as PGN, as it is now (the Draft tag marks unpublished games).
 function gamePgn() {
 	return writePgn(published ? headers : { ...headers, Draft: "1" }, tree);
 }
 
-// "Download PGN" and "Analyze at Chess.com", both from the game as shown.
+// "Download PGN" and the two "Analyze at" links, all from the game as shown.
 function updateLinks() {
 	const text = writePgn(headers, tree);
 	const download = $("download-pgn");
@@ -382,6 +391,9 @@ function updateLinks() {
 	if (url.length > CHESSCOM_MAX_URL) url = chesscomUrl(mainlinePgn());
 	$("analyze-chesscom").href = url;
 	$("analyze-chesscom").classList.remove("hidden");
+	const long = encodeURIComponent(text.trim()).length > LICHESS_MAX_PGN;
+	$("analyze-lichess").href = lichessUrl(long ? mainlinePgn() : text);
+	$("analyze-lichess").classList.remove("hidden");
 }
 
 // -- navigation -----------------------------------------------------------

@@ -18,7 +18,8 @@ this repository, and the admin editor saves them here through GitHub's API.
   keyboard (← → previous/next, Home/End, ↑ ↓ switch between alternatives,
   f flips the board). Visitors can move the pieces to try their own ideas
   from any position: those moves show in orange and are never saved.
-  Each game downloads as PGN, or opens in Chess.com's analysis board.
+  Each game downloads as PGN, or opens in Chess.com's or Lichess's
+  analysis board.
 - **Free board**: play both sides from the start, or from any position
   with `game.html?fen=<FEN>`.
 - **Admin** (the **Admin** link at the bottom of the list):
